@@ -6,6 +6,7 @@ import { detectProjects } from './project-detection';
 import { resolveProjectDirectory as resolveProjectDirectoryCore } from './project-resolver';
 import { glob } from 'glob';
 import { ManifestEditorProvider } from './manifest-editor/manifest-editor-provider';
+import { activateXaml, deactivateXaml } from './xaml/xamlLanguageService';
 
 const WINAPP_DEBUG_TYPE = 'winapp';
 
@@ -416,6 +417,10 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Register the AppxManifest visual editor
 	context.subscriptions.push(ManifestEditorProvider.register(context));
+
+	// Start the WinUI XAML language service. Additive and self-contained: it degrades to
+	// syntax-only and never throws, so a server-start failure can't disturb WinApp features.
+	void activateXaml(context);
 
 	// When an appxmanifest file is opened in the default text editor,
 	// suggest switching to the visual editor.
@@ -914,5 +919,6 @@ function parseProcessIdFromJson(output: string): number | undefined {
 	return undefined;
 }
 
-export function deactivate() {
+export function deactivate(): Thenable<void> | undefined {
+	return deactivateXaml();
 }

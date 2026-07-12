@@ -32,10 +32,31 @@
     "onCommand:winapp.getWinappPath",
     "onCommand:winapp.manifestAddAlias",
     "onCommand:winapp.unregister",
-    "onCommand:winapp.certInfo"
+    "onCommand:winapp.certInfo",
+    "onLanguage:xaml"
   ],
   "main": "./dist/extension.js",
   "contributes": {
+    "languages": [
+      {
+        "id": "xaml",
+        "aliases": [
+          "XAML",
+          "xaml"
+        ],
+        "extensions": [
+          ".xaml"
+        ],
+        "configuration": "./language/xaml/language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "xaml",
+        "scopeName": "text.xml.xaml",
+        "path": "./syntaxes/xaml.tmLanguage.json"
+      }
+    ],
     "commands": [
       {
         "command": "winapp.init",
@@ -116,21 +137,48 @@
         "command": "winapp.certInfo",
         "title": "Certificate Info",
         "category": "WinApp"
+      },
+      {
+        "command": "winui-xaml.showInfo",
+        "title": "Show Info",
+        "category": "WinUI XAML"
+      },
+      {
+        "command": "winui-xaml.restartServer",
+        "title": "Restart Language Server",
+        "category": "WinUI XAML"
       }
     ],
-    "configuration": {
-      "title": "WinApp",
-      "properties": {
-        "winapp.appDirectories": {
-          "type": "array",
-          "items": {
-            "type": "string"
+    "configuration": [
+      {
+        "title": "WinApp",
+        "properties": {
+          "winapp.appDirectories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "description": "Relative paths (from the workspace root) to app project directories. When set, WinApp commands target these directories instead of auto-scanning. If multiple entries are provided, you'll be prompted to choose."
+          }
+        }
+      },
+      {
+        "title": "WinUI XAML",
+        "properties": {
+          "winui-xaml.server.path": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Absolute path to `WinUiXaml.LanguageServer.dll`. Leave empty to auto-detect a bundled (`dist/server`) or repo-relative build."
           },
-          "default": [],
-          "description": "Relative paths (from the workspace root) to app project directories. When set, WinApp commands target these directories instead of auto-scanning. If multiple entries are provided, you'll be prompted to choose."
+          "winui-xaml.server.dotnetPath": {
+            "type": "string",
+            "default": "dotnet",
+            "description": "Path to the dotnet executable used to launch the WinUI XAML language server."
+          }
         }
       }
-    },
+    ],
     "customEditors": [
       {
         "viewType": "winapp.manifestEditor",
@@ -209,10 +257,14 @@
     "watch": "node esbuild.mjs --watch",
     "package": "node esbuild.mjs --production",
     "compile-tsc": "tsc -p ./",
-    "pretest": "npm run compile-tsc && npm run lint",
+    "pretest": "npm run compile-tsc && npm run lint && npm run compile && npm run build:server:debug",
     "lint": "eslint src",
     "test": "vscode-test",
     "test:e2e": "npx playwright test --config=playwright.config.ts",
+    "build:server:debug": "dotnet build server/WinUiXaml.slnx -c Debug --nologo",
+    "test:server": "dotnet test server/WinUiXaml.slnx -c Debug --nologo",
+    "bundle:server": "dotnet publish server/src/WinUiXaml.LanguageServer/WinUiXaml.LanguageServer.csproj -c Release -o dist/server",
+    "test:xaml-smoke": "npm run build:server:debug && node server/test/lsp-smoke/smoke.mjs",
     "clean": "node -e \"require('fs').rmSync('bin', {recursive: true, force: true}); require('fs').rmSync('out', {recursive: true, force: true}); require('fs').rmSync('dist', {recursive: true, force: true});\"",
     "download-cli": "pwsh -NoProfile -Command \"& ./scripts/download-cli.ps1\"",
     "download-cli:latest": "pwsh -NoProfile -Command \"& ./scripts/download-cli.ps1 -Tag latest\"",
@@ -220,7 +272,8 @@
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.9",
-    "glob": "^13.0.6"
+    "glob": "^13.0.6",
+    "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
