@@ -38,6 +38,8 @@ All commands are accessible from the Command Palette (`Ctrl+Shift+P`). Type **Wi
 | **WinApp: Sign Package** | Sign an MSIX package or executable with a certificate. |
 | **WinApp: Run SDK Tool** | Run Windows SDK tools (`makeappx`, `signtool`, `mt`, `makepri`) with custom arguments. |
 | **WinApp: Get WinApp Path** | Show paths to installed SDK components. |
+| **WinUI XAML: Show Info** | Show whether the WinUI XAML language server is running or the editor is in syntax-only mode. |
+| **WinUI XAML: Restart Language Server** | Restart the WinUI XAML language server (e.g. after installing .NET or changing server settings). |
 
 #### Workspace & Multi-Project Support
 
@@ -188,6 +190,24 @@ The extension includes a **visual editor** for `AppxManifest.xml` and `.appxmani
 
 When you open an `AppxManifest.xml` or `.appxmanifest` file, VS Code will offer the visual editor as an option alongside the default text editor. You can switch between them at any time by right clicking on the file and selecting the **Open With…** command.
 
+### WinUI XAML Language Service
+
+The extension includes a **XAML language service** for WinUI 3 (`.xaml`) files, powered by a bundled .NET language server. Beyond syntax highlighting, it provides project-aware editing that understands your app's types, `x:Class`, `x:Bind` targets, and `App.xaml` resources:
+
+| Feature | What it does |
+|---------|--------------|
+| **Completion / IntelliSense** | Element names, properties, events, attached properties, enum/bool values, markup extensions, and resource keys — resolved against your project's referenced assemblies. |
+| **Hover** | Type and member information for elements, properties, and resource references. |
+| **Go to Definition (F12)** | Jump from an event handler or member name to its C# declaration on the page's `x:Class` type, and from resource references to their declaration. |
+| **Diagnostics** | Syntactic diagnostics as you type, plus semantic validation against the resolved type system. |
+| **Find All References** | Locate references to names and resource keys. |
+| **Rename** | Rename symbols with a prepare-rename validity check. |
+| **Formatting** | Whole-document and range formatting. |
+| **Semantic tokens** | Richer, type-aware colorization layered on top of the TextMate grammar. |
+
+The language server starts automatically when you open a `.xaml` file. If a .NET runtime cannot be found, XAML gracefully degrades to **syntax highlighting only** and the rest of the extension is unaffected — see [Requirements](#requirements). Use **WinUI XAML: Show Info** to check the server status and **WinUI XAML: Restart Language Server** to restart it.
+
+
 ## Scenarios
 
 ### Initialize and set up a project
@@ -233,6 +253,7 @@ The winapp CLI (and this extension) works with any Windows app framework:
 
 - Windows 10 or later
 - Visual Studio Code 1.109.0 or later
+- A **.NET runtime** (.NET 8 or later; .NET 10 recommended) on your `PATH` for the WinUI XAML language service. Without it, `.xaml` files degrade to syntax highlighting only — all other features keep working. If `dotnet` isn't on your `PATH`, point the `winui-xaml.server.dotnetPath` setting at your `dotnet` executable. ([Download .NET](https://dotnet.microsoft.com/download))
 
 The winapp CLI is bundled with the extension — no separate installation required.
 
