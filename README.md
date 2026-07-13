@@ -254,6 +254,7 @@ The winapp CLI (and this extension) works with any Windows app framework:
 - Windows 10 or later
 - Visual Studio Code 1.109.0 or later
 - A **.NET runtime** (.NET 8 or later; .NET 10 recommended) on your `PATH` for the WinUI XAML language service. Without it, `.xaml` files degrade to syntax highlighting only — all other features keep working. If `dotnet` isn't on your `PATH`, point the `winui-xaml.server.dotnetPath` setting at your `dotnet` executable. ([Download .NET](https://dotnet.microsoft.com/download))
+  - The language server assembly is auto-detected (the bundled `dist/server` copy, or a repo-relative build). To run a specific build instead, set `winui-xaml.server.path` to the absolute path of `WinUiXaml.LanguageServer.dll`; leave it empty to auto-detect. Like `server.dotnetPath`, this setting is machine-scoped and ignored in untrusted workspaces.
 
 The winapp CLI is bundled with the extension — no separate installation required.
 

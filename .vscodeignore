@@ -28,7 +28,9 @@ EDITOR_SUPPORT.md
 #   - the published server (dist/server, produced by `bundle:server`) is NOT excluded and ships in the VSIX
 #   - trim runtime-irrelevant publish artifacts (debug symbols, XML doc comments, and the unused
 #     apphost .exe — the server is launched via `dotnet WinUiXaml.LanguageServer.dll`). All runtime
-#     assemblies plus the .deps.json / .runtimeconfig.json are kept so the server still starts.
+#     assemblies plus the .deps.json / .runtimeconfig.json are kept so the server still starts. Only the
+#     apphost exe is dropped by name; the net472 `BuildHost.exe` is kept so SDK-style AND legacy WinUI 3
+#     projects both resolve (a wildcard exclude would silently break legacy-project support).
 #   - package-vsc.ps1 asserts the server DLL is present in the VSIX to catch packaging drift.
 server/**
 test/**
@@ -36,4 +38,4 @@ test/**
 server-test.log
 dist/server/**/*.pdb
 dist/server/**/*.xml
-dist/server/**/*.exe
+dist/server/WinUiXaml.LanguageServer.exe
