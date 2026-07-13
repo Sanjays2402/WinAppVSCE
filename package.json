@@ -39,7 +39,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "In an untrusted workspace the WinUI XAML language server launches only from bundled/default locations; the workspace-provided 'winui-xaml.server.path' and 'winui-xaml.server.dotnetPath' settings are ignored until you trust the workspace. All other extension features are unaffected."
+      "description": "In an untrusted workspace, WinUI XAML provides syntax highlighting only. The language server does not run, so IntelliSense, diagnostics, navigation, and formatting are unavailable until you trust the workspace. All other winapp extension features are unaffected."
     }
   },
   "contributes": {
