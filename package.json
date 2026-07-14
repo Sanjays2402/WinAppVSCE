@@ -273,7 +273,7 @@
     "test:server": "dotnet test server/WinUiXaml.slnx -c Debug --nologo",
     "bundle:server": "dotnet publish server/src/WinUiXaml.LanguageServer/WinUiXaml.LanguageServer.csproj -c Release -o dist/server",
     "restore:fixture": "dotnet restore test/fixtures/xaml/fixture/SmokeFixture.csproj",
-    "test:xaml-smoke": "npm run build:server:debug && node server/test/lsp-smoke/smoke.mjs",
+    "test:xaml-smoke": "npm run build:server:debug && npm run restore:fixture && node server/test/lsp-smoke/smoke.mjs",
     "clean": "node -e \"require('fs').rmSync('bin', {recursive: true, force: true}); require('fs').rmSync('out', {recursive: true, force: true}); require('fs').rmSync('dist', {recursive: true, force: true});\"",
     "download-cli": "pwsh -NoProfile -Command \"& ./scripts/download-cli.ps1\"",
     "download-cli:latest": "pwsh -NoProfile -Command \"& ./scripts/download-cli.ps1 -Tag latest\"",
