@@ -30,9 +30,11 @@ import {
 } from './arch-detection';
 import {
 	DEBUGGER_CHOICE_LABELS,
+	OPEN_LAUNCH_JSON_ACTION,
 	chooseInstalledDebuggerType,
 	getDebuggerExtensionRequirement,
 	getDebuggerTypeFromChoice,
+	getLaunchJsonPath,
 	validateInputFolder
 } from './debugger-resolver';
 import { NoOpDebugAdapter } from './noop-debug-adapter';
@@ -829,12 +831,12 @@ class WinAppDebugConfigurationProvider implements vscode.DebugConfigurationProvi
 				// An unusable workingDirectory is a launch.json authoring problem, so
 				// surface it here and cancel the session rather than letting the
 				// adapter factory fail later with the debugger toolbar already shown.
-				vscode.window.showErrorMessage(error instanceof Error ? error.message : String(error));
+				await showLaunchJsonError(folder, error instanceof Error ? error.message : String(error));
 				return undefined;
 			}
 			const result = await validateInputFolder(inputFolder, cwd);
 			if (!result.valid) {
-				vscode.window.showErrorMessage(result.message);
+				await showLaunchJsonError(folder, result.message);
 				return undefined;
 			}
 		}
@@ -843,9 +845,29 @@ class WinAppDebugConfigurationProvider implements vscode.DebugConfigurationProvi
 	}
 }
 
+/**
+ * Shows a launch.json authoring error with an action button that opens the
+ * workspace's launch.json, so the user can correct the configuration without
+ * navigating there manually.
+ */
+async function showLaunchJsonError(folder: vscode.WorkspaceFolder, message: string): Promise<void> {
+	const action = await vscode.window.showErrorMessage(message, OPEN_LAUNCH_JSON_ACTION);
+	if (action !== OPEN_LAUNCH_JSON_ACTION) {
+		return;
+	}
+	const launchJsonUri = vscode.Uri.file(getLaunchJsonPath(folder.uri.fsPath));
+	try {
+		await vscode.window.showTextDocument(launchJsonUri);
+	} catch {
+		// The workspace may not have a launch.json yet (the configuration can come
+		// from user or workspace settings), so fall back to the command that opens
+		// or creates it rather than surfacing a second error.
+		await vscode.commands.executeCommand('workbench.action.debug.configure');
+	}
+}
+
 class WinAppDebugAdapterFactory implements vscode.DebugAdapterDescriptorFactory {
 	private extensionPath: string;
-
 	constructor(extensionPath: string) {
 		this.extensionPath = extensionPath;
 	}

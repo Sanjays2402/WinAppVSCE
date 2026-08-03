@@ -57,6 +57,20 @@ export async function validateInputFolder(inputFolder: string, cwd: string): Pro
 	return { valid: true };
 }
 
+/** Label for the action button offered on launch.json authoring errors. */
+export const OPEN_LAUNCH_JSON_ACTION = 'Open launch.json';
+
+/**
+ * Builds the path to a workspace folder's launch.json.
+ *
+ * Kept here rather than inline in extension.ts so the path construction can be
+ * unit tested without the extension host, matching how the other launch
+ * configuration helpers in this module are tested.
+ */
+export function getLaunchJsonPath(workspaceFolderPath: string): string {
+	return path.join(workspaceFolderPath, '.vscode', 'launch.json');
+}
+
 /**
  * Maps debugger types to the VS Code extensions that provide them.
  */

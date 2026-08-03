@@ -5,9 +5,11 @@ import * as path from 'path';
 import * as os from 'os';
 import {
 	DEBUGGER_CHOICE_LABELS,
+	OPEN_LAUNCH_JSON_ACTION,
 	chooseInstalledDebuggerType,
 	getDebuggerExtensionRequirement,
 	getDebuggerTypeFromChoice,
+	getLaunchJsonPath,
 	validateInputFolder
 } from '../debugger-resolver';
 
@@ -135,5 +137,29 @@ describe('validateInputFolder', () => {
 		if (!result.valid) {
 			assert.equal(result.reason, 'not-found');
 		}
+	});
+});
+
+describe('getLaunchJsonPath', () => {
+	it('points at .vscode/launch.json inside the workspace folder', () => {
+		const workspace = path.join(os.tmpdir(), 'some-workspace');
+		assert.equal(
+			getLaunchJsonPath(workspace),
+			path.join(workspace, '.vscode', 'launch.json')
+		);
+	});
+
+	it('does not resolve against the process working directory', () => {
+		const workspace = path.join(os.tmpdir(), 'another-workspace');
+		const launchJson = getLaunchJsonPath(workspace);
+		assert.equal(path.isAbsolute(launchJson), true);
+		assert.equal(launchJson.startsWith(workspace + path.sep), true);
+		assert.equal(launchJson.startsWith(process.cwd() + path.sep), false);
+	});
+});
+
+describe('OPEN_LAUNCH_JSON_ACTION', () => {
+	it('is the user-facing label offered on launch.json authoring errors', () => {
+		assert.equal(OPEN_LAUNCH_JSON_ACTION, 'Open launch.json');
 	});
 });
